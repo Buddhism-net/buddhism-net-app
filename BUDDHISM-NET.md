@@ -245,8 +245,8 @@ The corpus is Sutamaya's, unchanged. What a build carries, and on what terms:
 
 [data/upstream/README.md](data/upstream/README.md)'s "Licences" gives the translations' terms, and
 each source page in `data/upstream/` keeps its own notice. The preview carries the other
-translations as the pilot does. Buddhism.net has confirmed these points for sharing it with its
-approved reviewers:
+translations as the pilot does. Buddhism.net confirmed that it may be deployed with them for its
+approved reviewers. That confirmation does not settle the points below, which stay open:
 
 - **Non-commercial use**: every licence here but CC0 allows only non-commercial use.
 - **Wisdom's "no derivatives"**: whether showing each text line by line beside the Pali, unchanged
@@ -259,8 +259,8 @@ approved reviewers:
 - **Access to Insight's BPS licence**, on Thag 8.1 and the notes to DN 1: free of charge, marked
   as derived, and carrying the licence's full text, which the app does not show.
 
-The confirmation covers the private preview only. A public release raises these again, with the
-publishers' own answers.
+A public release needs each of them answered, with the publishers' own answers where their terms
+are unclear.
 
 ## Where to look
 
