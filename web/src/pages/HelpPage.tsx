@@ -21,6 +21,7 @@ import highlightsTabShot from '../assets/help/highlights-tab-mobile.webp';
 import offlineShot from '../assets/help/offline-mobile.webp';
 import offlineSignedInShot from '../assets/help/offline-signed-in-mobile.webp';
 import readerShot from '../assets/help/reader-mobile.webp';
+import { APP_NAME, SOURCE_URL, STORE_LINKS, UPSTREAM } from '../brand/brand';
 
 // A single scrolling page of annotated screenshots: one section per thing the app does, each a
 // column of picture plus the numbered legend for its own markers. Captures are phone-width at
@@ -310,6 +311,21 @@ const SECTIONS: HelpSection[] = [
 
 // The translation credit and the disclosure that the text is modified; docs/translation-changes.md
 // holds the list itself.
+// The credit to Sutamaya, which this edition is built on.
+const EDITION_TITLE = 'This edition';
+
+const EDITION_LEAD =
+  `${APP_NAME}'s reader is built on ${UPSTREAM.name}, the reader for the Early Buddhist Texts made by ` +
+  `${UPSTREAM.author}. Its design, its features and the care that went into its texts are ${UPSTREAM.name}'s; ` +
+  `this edition adds ${APP_NAME}'s name, logo and colours. The app's code is shared under CC BY-NC-SA 4.0.`;
+
+// The two projects' pages, each with its link text.
+const EDITION_LINKS = [
+  { label: UPSTREAM.name, url: UPSTREAM.url },
+  { label: `${UPSTREAM.name}'s source`, url: UPSTREAM.source },
+  { label: `This edition's source`, url: SOURCE_URL },
+];
+
 const TRANSLATION_TITLE = 'The translation';
 
 const TRANSLATION_LEAD =
@@ -391,9 +407,9 @@ const CONTACT_URL = 'https://github.com/gbbr/sutamaya.org/issues/new';
 const CONTENTS: Array<{ label: string; titles: string[] }> = [
   {
     label: 'Using the app',
-    titles: [...SECTIONS.map((section) => section.title), ...(isNativeApp() ? [] : [INSTALL_TITLE])],
+    titles: [...SECTIONS.map((section) => section.title), ...(isNativeApp() || !STORE_LINKS ? [] : [INSTALL_TITLE])],
   },
-  { label: 'About', titles: [TRANSLATION_TITLE, OTHER_TRANSLATIONS_TITLE, DICTIONARY_TITLE, CONTACT_TITLE] },
+  { label: 'About', titles: [EDITION_TITLE, TRANSLATION_TITLE, OTHER_TRANSLATIONS_TITLE, DICTIONARY_TITLE, CONTACT_TITLE] },
 ];
 
 // A numbered marker, on the picture and in the legend alike. A fixed cool blue outside the app's
@@ -503,8 +519,8 @@ export function HelpPage() {
   const { mobile } = useLayout();
   // Its own description rather than the app-wide default, for its search result.
   useDocumentMeta(
-    'How to use sutamaya',
-    'How to use sutamaya: browsing the canon, reading with the Pali and dictionary, highlighting and taking notes, keeping your own lists, and reading offline.'
+    `How to use ${APP_NAME}`,
+    `How to use ${APP_NAME}: browsing the canon, reading with the Pali and dictionary, highlighting and taking notes, keeping your own lists, and reading offline.`
   );
 
   // The page's scroll container, which "Back to top" returns to; the document itself never scrolls.
@@ -608,7 +624,7 @@ export function HelpPage() {
 
         {/* The install section: the same section furniture as the rest, around the two store
             badges. */}
-        {!isNativeApp() && (
+        {!isNativeApp() && STORE_LINKS && (
           <section id={anchorId(INSTALL_TITLE)} className="mb-10 scroll-mt-6">
             <div className="font-sans text-ui-2xs font-bold tracking-[.12em] uppercase text-ink-3 mb-2">
               {INSTALL_TITLE}
@@ -625,6 +641,29 @@ export function HelpPage() {
             <BackToTop onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} />
           </section>
         )}
+
+        {/* The edition's credit to Sutamaya, in the same shape as the credits below it. */}
+        <section id={anchorId(EDITION_TITLE)} className="mb-10 scroll-mt-6">
+          <div className="font-sans text-ui-2xs font-bold tracking-[.12em] uppercase text-ink-3 mb-2">
+            {EDITION_TITLE}
+          </div>
+          <p className="font-serif text-ui-lg leading-[1.55] text-ink-2 mb-4">{EDITION_LEAD}</p>
+          <div className="flex flex-col items-start gap-2">
+            {EDITION_LINKS.map(({ label, url }) => (
+              <a
+                key={url}
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 font-sans text-ui-base text-ink-2 hover:text-ink underline decoration-ink/25 underline-offset-2"
+              >
+                {label}
+                <ExternalLink size={16} strokeWidth={1.75} className="flex-none text-ink-4" />
+              </a>
+            ))}
+          </div>
+          <BackToTop onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} />
+        </section>
 
         {/* The translation credit: prose and one link, with the section furniture that puts it in
             "On this page". */}
