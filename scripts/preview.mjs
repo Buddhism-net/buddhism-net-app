@@ -281,9 +281,9 @@ async function checkAccess(hosts) {
       }
     }
     const insecure = await fetch(origin.replace('https://', 'http://'), { redirect: 'manual' });
-    if (insecure.status < 300 || insecure.status >= 400) {
+    if (![301, 302, 303, 307, 308, 401, 403].includes(insecure.status)) {
       failures++;
-      console.error(`✗ http:// ${origin} answered ${insecure.status} rather than redirecting`);
+      console.error(`✗ http:// ${origin} answered ${insecure.status} rather than refusing or redirecting`);
     }
   }
   if (failures) fail(`${failures} unauthenticated requests were not refused`);
