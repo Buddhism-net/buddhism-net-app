@@ -109,8 +109,8 @@ export default defineConfig({
       // and cause unrelated stale-content confusion in later dev sessions.
       devOptions: { enabled: !!process.env.PWA_DEV },
       manifest: {
-        name: 'sutamaya',
-        short_name: 'sutamaya',
+        name: 'Buddhism.net',
+        short_name: 'Buddhism.net',
         description:
           'An offline reader and study app for the Pali suttas — lists, highlights, notes, ' +
           'and a Pali dictionary a tap away.',
@@ -120,8 +120,8 @@ export default defineConfig({
         // landing page is not a path this manifest has to work around, because it is on the
         // marketing hostname and so outside this scope entirely (see wrangler.jsonc).
         start_url: '/',
-        theme_color: '#FBF9F5',
-        background_color: '#FBF9F5',
+        theme_color: '#FFF4E7',
+        background_color: '#FFF4E7',
         display: 'standalone',
         // The `-vN` suffix is load-bearing: a browser caches an installed app's icons when it
         // installs, and re-reads them only when the manifest itself changes. Overwriting these
@@ -134,15 +134,6 @@ export default defineConfig({
           { src: 'icons/icon-512-v2.png', sizes: '512x512', type: 'image/png' },
           { src: 'icons/icon-512-maskable-v2.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-        // The Google Play app, which Chrome offers in place of installing the web app.
-        related_applications: [
-          {
-            platform: 'play',
-            url: 'https://play.google.com/store/apps/details?id=org.sutamaya.app',
-            id: 'org.sutamaya.app',
-          },
-        ],
-        prefer_related_applications: true,
       },
       workbox: {
         // The corpus index (corpus.json, under 1 MB) is precached with the app shell so browsing
@@ -157,6 +148,8 @@ export default defineConfig({
           '**/*.{js,css,html,svg}',
           '**/*-latin.woff2',
           '**/*-latin-ext.woff2',
+          // Buddhism.net's heading face, a whole font rather than a subset.
+          'fonts/cormorant-infant-*.ttf',
           'data/corpus.json',
           // Small (tens of KB) shard index for Settings' bulk offline download — see
           // web/src/lib/corpus/offline.ts. Precached alongside corpus.json so "X% available

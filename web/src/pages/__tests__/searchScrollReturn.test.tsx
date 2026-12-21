@@ -162,7 +162,7 @@ describe('a search result opened and closed', () => {
     const tree = () => within(container.querySelector('[data-component="TreePane"]')!);
     const list = () => within(container.querySelector('[data-component="ListPane"]')!);
     const listScroller = () => container.querySelector('[data-component="ListPane"] .sc') as HTMLElement;
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     fireEvent.click(tree().getByRole('button', { name: 'Search' }));
     // Matched in the blurb, so the titles the rows are found by here render unmarked.
@@ -180,7 +180,7 @@ describe('a search result opened and closed', () => {
     });
 
     fireEvent.click(screen.getByTitle('Close'));
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     revealed = [];
     // The same budget the reader mount above takes: this test opens and closes a whole reader, and
     // the default one second is inside the range the suite runs it in.
@@ -198,7 +198,7 @@ describe('a search result opened and closed', () => {
     const tree = () => within(container.querySelector('[data-component="TreePane"]')!);
     const list = () => within(container.querySelector('[data-component="ListPane"]')!);
     const listScroller = () => container.querySelector('[data-component="ListPane"] .sc') as HTMLElement;
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     fireEvent.click(tree().getByRole('button', { name: 'Search' }));
     const input = tree().getByPlaceholderText(SEARCH_PLACEHOLDER);
@@ -219,7 +219,7 @@ describe('a search result opened and closed', () => {
     const { container } = renderRoutes(routes, '/browse/dn');
     const tree = () => within(container.querySelector('[data-component="TreePane"]')!);
     const list = () => within(container.querySelector('[data-component="ListPane"]')!);
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     fireEvent.click(tree().getByRole('button', { name: 'Search' }));
     // Not "long", which also names the collection and puts its row first.
@@ -243,7 +243,7 @@ describe('a search result opened and closed', () => {
     const { container } = renderRoutes(routes, '/browse/dn');
     const tree = () => within(container.querySelector('[data-component="TreePane"]')!);
     const treeScroller = () => container.querySelector('[data-component="TreePane"] .sc') as HTMLElement;
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     // Where the tree itself was left, which the results must not take over.
     treeScroller().scrollTop = 300;
@@ -260,7 +260,7 @@ describe('a search result opened and closed', () => {
       timeout: 5000,
     });
     fireEvent.click(screen.getByTitle('Close'));
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     // The same budget the reader mount above takes, this test opening and closing a whole reader.
     await waitFor(() => expect(treeScroller().scrollTop).toBe(900), { timeout: 5000 });
 

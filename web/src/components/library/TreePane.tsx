@@ -51,6 +51,7 @@ import { StagingCommit } from '../StagingCommit';
 import { type ListRowMenuProps, type ListRowEditProps, type ListRowDeleteProps, type ListRowDraftProps } from '../lists/ListRow';
 import { CorpusTreeView } from './CorpusTreeView';
 import { ListsTreeView } from '../lists/ListsTreeView';
+import { BrandMark } from '../../brand/BrandMark';
 
 interface PersistedExpansion {
   corpus: string[];
@@ -746,7 +747,9 @@ export function TreePane({
             The Library/My lists switch gets its own row below rather than joining them, being the
             navigation the app lives behind rather than more chrome. */}
         <div className="flex items-center gap-2">
-          <div className="text-ui-3xl font-semibold tracking-[-.01em] flex-1 truncate" style={{ fontFamily: 'Newsreader, Georgia, serif' }}>sutamaya</div>
+          <div className="flex-1 min-w-0">
+            <BrandMark className="h-12" />
+          </div>
           {/* The two controls, sized alike so they share a vertical centre. */}
           <button
             className="flex-none rounded-full flex items-center justify-center text-ink-3 hover:bg-ink/[.06]"

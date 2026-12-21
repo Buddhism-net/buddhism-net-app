@@ -11,6 +11,7 @@ import { loadAnalytics } from './lib/analytics';
 // first run. See lib/localWipe.ts.
 import './lib/localWipe';
 import './index.css';
+import './brand/brand.css';
 
 // Tells the updater plugin the running bundle booted, so an over-the-air update isn't rolled back
 // as broken. First, before anything that could throw: what it certifies is that this bundle's code

@@ -1,4 +1,5 @@
 import { setNativeStatusBarDark } from '../native/statusBar';
+import { PAPER_HEX } from '../../brand/brand';
 
 // `<meta name="theme-color">`, which drives the OS chrome CSS can't reach: a desktop PWA's title
 // bar and a mobile browser's status bar. Two things set it, the shell's light/dark theme and the
@@ -6,7 +7,7 @@ import { setNativeStatusBarDark } from '../native/statusBar';
 // precedence drives the status bar's text colour (lib/native/statusBar.ts).
 
 // Hex twins of index.css's --paper, duplicated because a meta attribute can't read a CSS property.
-const SHELL_LIGHT = '#FBF9F5';
+const SHELL_LIGHT = PAPER_HEX;
 const SHELL_DARK = '#171513';
 
 let shellColor = SHELL_LIGHT;

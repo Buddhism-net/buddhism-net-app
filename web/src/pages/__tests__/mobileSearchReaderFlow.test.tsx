@@ -157,13 +157,13 @@ describe('mobile search -> reader -> close flow', () => {
     const tree = () => within(container.querySelector('[data-component="TreePane"]')!);
 
     // Confirm we're on the tree pane, browsing DN.
-    expect(await screen.findByText('sutamaya')).toBeTruthy();
+    expect(await screen.findAllByAltText('Buddhism.net')).toBeTruthy();
 
     // "Switching between tree/list pane": select DN (-> list pane), then go Back (-> tree pane).
     fireEvent.click(tree().getByRole('button', { name: /Long Discourses/ }));
     expect(await screen.findByRole('button', { name: 'Back' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     // Open search and search for the MN sutta while DN is still the browsed nodeId.
     fireEvent.click(tree().getByRole('button', { name: 'Search' }));
@@ -183,7 +183,7 @@ describe('mobile search -> reader -> close flow', () => {
 
     // Should land back on DN — the collection being browsed when the search started, which the
     // search itself never moved. Opening MN 1 from the results doesn't re-scope the tree to MN.
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     expect(router.state.location.pathname).toMatch(/^\/browse\/dn(\/|$)/);
   });
 
@@ -191,7 +191,7 @@ describe('mobile search -> reader -> close flow', () => {
     const { container } = renderRoutes(routes, '/browse/dn');
     const tree = () => within(container.querySelector('[data-component="TreePane"]')!);
     const dnRow = () => tree().getByRole('button', { name: /Long Discourses/ });
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     expect(dnRow().className).not.toContain('bg-ink/[.06]');
 
     fireEvent.click(dnRow());
@@ -245,7 +245,7 @@ describe('mobile search -> reader -> close flow', () => {
     // because the reopened sutta's own node ('mn') happens to be a real corpus category. The
     // results come back with the close, so the tabs are behind them until the search is cleared.
     fireEvent.click(screen.getByTitle('Close'));
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     fireEvent.click(tree().getByRole('button', { name: 'Clear search' }));
     expect(tree().getByText('Favorites')).toBeTruthy();
   });
@@ -253,7 +253,7 @@ describe('mobile search -> reader -> close flow', () => {
   it('closing a search result returns to the results, on the row it was opened from', async () => {
     const { container, router } = renderRoutes(routes, '/browse/dn');
     const tree = () => within(container.querySelector('[data-component="TreePane"]')!);
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     // A query both suttas match, so the second one can't be the row the cursor starts on anyway.
     fireEvent.click(tree().getByRole('button', { name: 'Search' }));
@@ -264,7 +264,7 @@ describe('mobile search -> reader -> close flow', () => {
     await screen.findByTitle('Close');
 
     fireEvent.click(screen.getByTitle('Close'));
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     // The query is in the address bar and back in the box, with the results below it.
     expect(router.state.location.search).toBe('?q=sutta');
@@ -302,7 +302,7 @@ describe('mobile search -> reader -> close flow', () => {
     // that assertion would pass without ever waiting for the reader to actually open.
     await waitFor(() => expect(container.querySelector('[data-component="ReaderPage"]')).toBeTruthy());
     fireEvent.click(screen.getByTitle('Close'));
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     expect(isPaneVisible(container, 'ListPane')).toBe(true); // back on the list pane
 
     // Manual switch, purely local (no navigate()) — this is exactly what leaves the state above
@@ -315,7 +315,7 @@ describe('mobile search -> reader -> close flow', () => {
     const entry = router.state.location;
     unmount();
     const remounted = renderRoutes(routes, entry);
-    await remounted.findByText('sutamaya');
+    await remounted.findAllByAltText('Buddhism.net');
 
     // Must still show the tree pane — a revert back to 'list' here is exactly the bug.
     expect(isPaneVisible(remounted.container, 'TreePane')).toBe(true);
@@ -345,7 +345,7 @@ describe('mobile search -> reader -> close flow', () => {
 
     // Falls back to the persisted origin (list pane, dn1's own row) rather than the coarser
     // /browse/{node}/{suttaId} default.
-    await remounted.findByText('sutamaya');
+    await remounted.findAllByAltText('Buddhism.net');
     expect(isPaneVisible(remounted.container, 'ListPane')).toBe(true);
     expect(remounted.getByText('Brahmajala')).toBeTruthy();
   });
@@ -370,7 +370,7 @@ describe('mobile search -> reader -> close flow', () => {
   it('opens the list pane for a shared link naming a sutta', async () => {
     localStorage.setItem(LIBRARY_VIEW_KEY, 'tree');
     const { container } = renderRoutes(routes, '/browse/dn/dn1');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     // The list pane, over the tree the reader was last left on.
     expect(isPaneVisible(container, 'ListPane')).toBe(true);
@@ -387,7 +387,7 @@ describe('mobile search -> reader -> close flow', () => {
     await waitFor(() => expect(container.querySelector('[data-component="ReaderPage"]')).toBeTruthy());
 
     await act(() => router.navigate('/browse/dn/dn1'));
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     expect(isPaneVisible(container, 'TreePane')).toBe(true);
     expect(isPaneVisible(container, 'ListPane')).toBe(false);
   });
@@ -398,7 +398,7 @@ describe('mobile search -> reader -> close flow', () => {
     localStorage.setItem(LIBRARY_VIEW_KEY, 'tree');
     // What a list chip in the reader sends.
     const { container } = renderRoutes(routes, { pathname: '/browse/dn/dn1', state: tagIntent({ fromView: 'list' }) });
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     expect(isPaneVisible(container, 'ListPane')).toBe(true);
     expect(localStorage.getItem(LIBRARY_VIEW_KEY)).toBe('list');
