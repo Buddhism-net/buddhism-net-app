@@ -125,9 +125,72 @@ Exactly as [README.md](README.md)'s "Getting started": `npm install`, then `npm 
 app is on http://localhost:5173. It runs signed out, with the reader's lists, notes and highlights
 kept in the browser. Signing in and sync need secrets in `.dev.vars` and are not part of the pilot.
 
-Nothing here deploys anywhere: Buddhism.net has no Worker, database or hostname of its own yet, and
-`wrangler.jsonc` still names Sutamaya's. Never run `deploy:*`, `seed:staging`, `release:ota` or
-`usage-report` from this fork.
+`wrangler.jsonc` names Sutamaya's Worker, database and hostnames, so never run `deploy:*`,
+`seed:staging`, `release:ota` or `usage-report` from this fork. The one deployment of Buddhism.net's
+own is the private preview, below.
+
+## Private preview
+
+A preview for named reviewers runs on Buddhism.net's own Cloudflare account, at a temporary
+`workers.dev` address, behind Cloudflare Access. It shares nothing with Sutamaya's deployment: its
+own Worker, `buddhism-net-preview` ([wrangler.preview.jsonc](wrangler.preview.jsonc)), with no
+database, storage, secrets, custom domain or version preview URLs.
+
+- **What it runs** is the edition signed out: browsing, reading, the Pali and dictionary, search,
+  highlights, notes, lists and offline reading, kept in each reviewer's browser. There is no sign-in
+  or sync. With no secrets or database the Worker refuses every sign-in route, and the build hides
+  every prompt to sign in.
+- **Two locks.** Access admits only the approved addresses, at Cloudflare's edge. Behind it, the
+  preview Worker ([worker/src/preview/](worker/src/preview/)) checks Access's signed token on every
+  request, static files included, and refuses any request without a valid one for this application.
+  A Worker with no Access audience configured refuses everything.
+- **What the build carries**: the pilot's content, the other translations included, each with
+  its source credit and Help's licence section (see "The texts"); not Sutamaya's landing, privacy
+  and terms pages. Its `robots.txt` disallows everything. `verify` checks the built files
+  themselves, not the menus: each carried translation is there and credited, each left-out one is
+  absent.
+- **Nothing reaches Sutamaya's services**: no analytics, no feedback address, no sign-in, and no
+  request to Sutamaya's hostnames. Help's credit links Sutamaya's site and source, as the licence
+  asks.
+
+[scripts/preview.mjs](scripts/preview.mjs) runs each step. Account-specific values stay out of the
+repository, in `preview.env.local`, which git ignores:
+
+| Value | What it is |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | Buddhism.net's Cloudflare account, so a deploy can only go there |
+| `PREVIEW_ORIGIN` | The preview's address, `https://buddhism-net-preview.<subdomain>.workers.dev` |
+| `ACCESS_TEAM_DOMAIN` | The Zero Trust team domain |
+| `ACCESS_AUD` | The Access application's audience tag |
+| `PREVIEW_TRANSLATORS` | The other translations the preview carries: empty for both, as the pilot; `none`, `bodhi` or `thanissaro` for fewer |
+| `PREVIEW_CONTACT_EMAIL` | Where Help and Settings send feedback; none is offered without it |
+
+The reviewers' addresses live only in the Access policy, never here.
+
+The first deploy puts Access in place before any content goes up:
+
+1. **Sign in**: `npx wrangler login`, to the Buddhism.net account, and fill in `preview.env.local`.
+2. **A Worker that refuses everything**: `node scripts/preview.mjs deploy --bootstrap` deploys it
+   with no files and no Access audience.
+3. **Access**: on the Worker's Settings → Domains & Routes, enable Cloudflare Access for
+   `workers.dev`. In Zero Trust → Access → Applications, give that application one Allow policy for
+   the approved addresses, with One-time PIN as its only login method, and copy its audience tag
+   into `preview.env.local`.
+4. **Check it**: `node scripts/preview.mjs check-access` asks for every kind of path, without a
+   session and with a forged one, and fails unless each is refused or sent to the Access login.
+5. **Deploy**: `node scripts/preview.mjs deploy --confirm` checks access again, builds, verifies the
+   build, deploys, and checks access once more.
+
+Every later deploy is step 5.
+
+The build reads three switches, which the preview sets and a plain build leaves at Sutamaya's
+behaviour:
+
+| Variable | Effect |
+|---|---|
+| `VITE_TRANSLATORS` | The other translations the corpus build writes and Help credits: unset for every one, `none` for none |
+| `VITE_SIGN_IN` | `off` hides every sign-in prompt and Settings' sign-in card |
+| `VITE_CONTACT_EMAIL` | The feedback address; unset offers none, never Sutamaya's |
 
 ## Branding
 
@@ -136,21 +199,26 @@ carries one brand asset.
 
 | File | What changes |
 |---|---|
-| `web/src/brand/brand.ts` | The name, logo paths, page colour, the reader's light theme, and the switches for analytics and store links |
+| `web/src/brand/brand.ts` | The name, logo paths, page colour, the reader's light theme, and the switches for analytics, store links, sign-in, the other translations and the feedback address |
 | `web/src/brand/brand.css` | The shell's colours and the Cormorant Infant headings, over `index.css`'s tokens |
 | `web/src/brand/BrandMark.tsx` | The logo, in its light or dark variant |
 | `web/src/main.tsx` | Loads `brand.css` after `index.css` |
 | `web/index.html` | Title, home-screen name, theme colour and the static splash's logo; no App Store banner |
 | `web/vite.config.ts` | The web app manifest's name and colours; no Play Store app; the heading font precached |
-| `web/src/App.tsx`, `pages/NotFoundPage.tsx`, `components/library/TreePane.tsx` | The logo in place of the "sutamaya" wordmark |
+| `web/src/App.tsx`, `pages/NotFoundPage.tsx`, `components/library/TreePane.tsx` | The logo in place of the "sutamaya" wordmark; no warning dot on the account badge without sign-in |
+| `web/src/components/library/HeaderBanner.tsx` | No banner asking to sign in, without sign-in |
+| `web/src/pages/SettingsPage.tsx` | A note in place of the sign-in card, without sign-in; no feedback link without an address |
+| `web/src/lib/contact.ts` | The edition's feedback address and name, never Sutamaya's |
 | `web/src/lib/ui/theme.ts` | The reader's light theme |
 | `web/src/lib/ui/themeColor.ts` | The browser bar's light colour |
 | `web/src/lib/navigation/documentMeta.ts` | The default page title |
 | `web/src/lib/analytics.ts` | Sutamaya's analytics beacon stays off |
-| `web/src/pages/HelpPage.tsx` | A credit to Sutamaya; no links to Sutamaya's store apps |
+| `web/src/pages/HelpPage.tsx` | A credit to Sutamaya; no links to Sutamaya's store apps or issue tracker; the edition's name, contact and translations; no sign-in steps without sign-in |
+| `scripts/build-corpus.mjs`, `scripts/lib/editionTranslators.js` | The other translations a build carries |
 | `worker/src/stagingBrand.js` | The home-screen name a staging deploy rewrites |
 | `worker/vitest.config.ts` | The home-screen name in the placeholder app page the Worker's tests use without a web build |
 | `web/src/pages/__tests__/{addressArrival,mobileSearchReaderFlow,nativeLinks,searchScrollReturn}.test.tsx`, `worker/src/__tests__/stagingBrand.test.js` | Wait for the logo, or expect the new name, instead of the "sutamaya" wordmark |
+| `web/src/pages/__tests__/SettingsPage.test.tsx` | Places the danger zone against the footer's Help link, which every build has, rather than the feedback link |
 | `web/public/brand/` | The primary logo, from the brand kit's `01_Primary_Horizontal` |
 | `web/public/favicon-*-v3.png`, `web/public/icons/*.png` | The brand kit's small digital mark, in place of Sutamaya's icons |
 | `web/public/fonts/cormorant-infant-*` | Cormorant Infant SemiBold and its licence |
@@ -158,17 +226,41 @@ carries one brand asset.
 The logo and icons are the brand kit's own files, scaled down but never redrawn or recoloured.
 
 **Not yet rebranded:** the native apps (`web/ios`, `web/android`, `capacitor.config.ts`), the
-Worker's hostnames, emails and cookies, the landing, privacy and terms pages, the contact address,
-the share card and Help's screenshots. Each needs a decision or an account Buddhism.net does not yet
-have.
+Worker's hostnames, emails and cookies, the landing, privacy and terms pages (the preview leaves
+them out), the share card, its link previews' site name, and Help's screenshots. Each needs a
+decision or an account Buddhism.net does not yet have.
 
 ## The texts
 
-The corpus is Sutamaya's, unchanged: the Pali and Bhikkhu Sujato's English with Sutamaya's
-editorial changes, Bhikkhu Bodhi's and Ṭhānissaro Bhikkhu's translations, and the Digital Pali
-Dictionary, each under the terms Help and [data/upstream/README.md](data/upstream/README.md) give.
-A build that leaves this machine leaves out Bhikkhu Bodhi's translations until Buddhism.net has
-confirmed the terms for distributing them.
+The corpus is Sutamaya's, unchanged. What a build carries, and on what terms:
+
+| Content | Terms | In the preview |
+|---|---|---|
+| The Pali, Bhikkhu Sujato's English and notes, titles, descriptions and markup, from SuttaCentral | CC0 | Yes |
+| Sutamaya's editorial changes to Sujato's English, and its own dictionary entries | Sutamaya's licence, CC BY-NC-SA 4.0 | Yes |
+| The Digital Pali Dictionary | CC BY-NC-SA 4.0 | Yes |
+| Bhikkhu Bodhi: Wisdom Publications' texts; the Buddhist Publication Society's DN 1, 2 and 15; Access to Insight's Thag 8.1 and notes to DN 1 | CC BY-NC-ND 3.0; free distribution; Access to Insight's BPS licence | Yes |
+| Ṭhānissaro Bhikkhu: dhammatalks.org's texts, and Access to Insight's older copies of AN 1.31–40, AN 11.16 and 11.17 | CC BY-NC 4.0 | Yes |
+| The app's fonts | SIL Open Font License; XCharter's own licence | Yes |
+
+[data/upstream/README.md](data/upstream/README.md)'s "Licences" gives the translations' terms, and
+each source page in `data/upstream/` keeps its own notice. The preview carries the other
+translations as the pilot does. Buddhism.net confirmed that it may be deployed with them for its
+approved reviewers. That confirmation does not settle the points below, which stay open:
+
+- **Non-commercial use**: every licence here but CC0 allows only non-commercial use.
+- **Wisdom's "no derivatives"**: whether showing each text line by line beside the Pali, unchanged
+  in wording, keeps within CC BY-NC-ND 3.0.
+- **Credit**: Wisdom's notices, and Access to Insight's on Ṭhānissaro's older copies, name the
+  copyright holder and year, and Wisdom's the book; dhammatalks.org's pages carry none. The Reader
+  names the translator and links the source page, and Help names the licences.
+- **The Buddhist Publication Society's terms**: sharing "on a free and unrestricted basis", for a
+  preview open only to approved reviewers.
+- **Access to Insight's BPS licence**, on Thag 8.1 and the notes to DN 1: free of charge, marked
+  as derived, and carrying the licence's full text, which the app does not show.
+
+A public release needs each of them answered, with the publishers' own answers where their terms
+are unclear.
 
 ## Where to look
 
@@ -178,3 +270,4 @@ confirmed the terms for distributing them.
 | Rules for changing it | [CLAUDE.md](CLAUDE.md) |
 | What Buddhism.net has changed | `git diff main edition` |
 | The brand values | [web/src/brand/](web/src/brand/) |
+| The preview's setup | [wrangler.preview.jsonc](wrangler.preview.jsonc), [worker/src/preview/](worker/src/preview/), [scripts/preview.mjs](scripts/preview.mjs) |

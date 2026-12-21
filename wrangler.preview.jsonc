@@ -1,0 +1,24 @@
+// The private preview of Buddhism.net's edition, deployed to Buddhism.net's own Cloudflare account by
+// `node scripts/preview.mjs deploy`. It names none of Sutamaya's account, Worker, database or
+// hostnames: the account, the preview's address and the Access values come from preview.env.local
+// at deploy. BUDDHISM-NET.md's "Private preview" gives the setup.
+{
+  "name": "buddhism-net-preview",
+  "main": "./worker/src/preview/index.js",
+  "compatibility_date": "2025-10-11",
+  // Served only on its workers.dev address, with no custom domain and no per-version preview URLs.
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [],
+  "assets": {
+    "directory": "./web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "html_handling": "none",
+    // Every request, static files included, passes the Worker's Access check first.
+    "run_worker_first": true
+  },
+  "observability": {
+    "enabled": true
+  }
+}

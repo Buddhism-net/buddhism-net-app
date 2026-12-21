@@ -32,6 +32,18 @@ export const ANALYTICS = false;
 /** Whether Help offers Sutamaya's App Store and Google Play apps. */
 export const STORE_LINKS = false;
 
+/** Whether the app offers signing in and sync; a build with VITE_SIGN_IN=off offers neither. */
+export const SIGN_IN = import.meta.env.VITE_SIGN_IN !== 'off';
+
+/**
+ * Whether this build carries Bodhi's or Ṭhānissaro's translation, read from VITE_TRANSLATORS as the
+ * corpus build reads it (scripts/lib/editionTranslators.js): unset carries both, "none" neither.
+ */
+export const OTHER_TRANSLATIONS = !['none', ''].includes(import.meta.env.VITE_TRANSLATORS ?? 'all');
+
+/** The address feedback goes to, from VITE_CONTACT_EMAIL; null offers none, and never Sutamaya's. */
+export const FEEDBACK_EMAIL: string | null = import.meta.env.VITE_CONTACT_EMAIL || null;
+
 /**
  * The reader's light theme in the brand palette.
  *   bg   – Warm Cream

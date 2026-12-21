@@ -52,6 +52,7 @@ import { type ListRowMenuProps, type ListRowEditProps, type ListRowDeleteProps, 
 import { CorpusTreeView } from './CorpusTreeView';
 import { ListsTreeView } from '../lists/ListsTreeView';
 import { BrandMark } from '../../brand/BrandMark';
+import { SIGN_IN } from '../../brand/brand';
 
 interface PersistedExpansion {
   corpus: string[];
@@ -762,7 +763,7 @@ export function TreePane({
           </button>
           {/* The account badge, which opens Settings either way, so no gear is needed. */}
           <div className="flex-none ml-[6px]">
-            <SignedInBadge user={user} size={mobile ? 40 : 34} atRisk={!user && hasLocalWorkWorthKeeping(lists, notes, highlights)} />
+            <SignedInBadge user={user} size={mobile ? 40 : 34} atRisk={SIGN_IN && !user && hasLocalWorkWorthKeeping(lists, notes, highlights)} />
           </div>
         </div>
         {searchOpen && (

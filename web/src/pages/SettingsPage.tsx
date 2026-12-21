@@ -21,6 +21,7 @@ import { statusOf } from '../lib/retry';
 import { isIosBrowserTab } from '../lib/sync/localAccount';
 import { isNativeApp } from '../lib/platform';
 import { feedbackMailto } from '../lib/contact';
+import { SIGN_IN } from '../brand/brand';
 import { hasLocalWorkWorthKeeping } from '../lib/keepSafe';
 import { transitionPage } from '../lib/ui/motion';
 import {
@@ -592,6 +593,11 @@ export function SettingsPage() {
                   </div>
                 </div>
               </>
+            ) : !SIGN_IN ? (
+              <div className="py-4 font-sans text-ui-base text-ink-2">
+                Your lists, notes and highlights are saved in this browser. Signing in and sync are not
+                available in this edition yet.
+              </div>
             ) : (
               <div className="py-4">
                 <div className="font-sans text-ui-base text-ink-2 mb-3">
@@ -888,12 +894,16 @@ export function SettingsPage() {
           >
             Help
           </button>
-          <span aria-hidden className="text-ink-5">
-            ·
-          </span>
-          <a href={feedbackMailto()} className="underline decoration-ink/25 underline-offset-2">
-            Send feedback
-          </a>
+          {feedbackMailto() && (
+            <>
+              <span aria-hidden className="text-ink-5">
+                ·
+              </span>
+              <a href={feedbackMailto() ?? undefined} className="underline decoration-ink/25 underline-offset-2">
+                Send feedback
+              </a>
+            </>
+          )}
         </div>
 
         {/* The native apps' version and update status, under the footer's links. */}
