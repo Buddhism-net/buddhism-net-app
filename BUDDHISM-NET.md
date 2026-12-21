@@ -239,14 +239,14 @@ The corpus is Sutamaya's, unchanged. What a build carries, and on what terms:
 | The Pali, Bhikkhu Sujato's English and notes, titles, descriptions and markup, from SuttaCentral | CC0 | Yes |
 | Sutamaya's editorial changes to Sujato's English, and its own dictionary entries | Sutamaya's licence, CC BY-NC-SA 4.0 | Yes |
 | The Digital Pali Dictionary | CC BY-NC-SA 4.0 | Yes |
-| Bhikkhu Bodhi: Wisdom Publications' texts; the Buddhist Publication Society's DN 1, 2 and 15; Access to Insight's Thag 8.1 and notes to DN 1 | CC BY-NC-ND 3.0; free distribution; Access to Insight's BPS licence | Yes, once its terms are confirmed for the preview |
-| Ṭhānissaro Bhikkhu: dhammatalks.org's texts, and Access to Insight's older copies of AN 1.31–40, AN 11.16 and 11.17 | CC BY-NC 4.0 | Yes, once its terms are confirmed for the preview |
+| Bhikkhu Bodhi: Wisdom Publications' texts; the Buddhist Publication Society's DN 1, 2 and 15; Access to Insight's Thag 8.1 and notes to DN 1 | CC BY-NC-ND 3.0; free distribution; Access to Insight's BPS licence | Yes |
+| Ṭhānissaro Bhikkhu: dhammatalks.org's texts, and Access to Insight's older copies of AN 1.31–40, AN 11.16 and 11.17 | CC BY-NC 4.0 | Yes |
 | The app's fonts | SIL Open Font License; XCharter's own licence | Yes |
 
 [data/upstream/README.md](data/upstream/README.md)'s "Licences" gives the translations' terms, and
 each source page in `data/upstream/` keeps its own notice. The preview carries the other
-translations as the pilot does; it is deployed with them once Buddhism.net has confirmed, for
-sharing with its approved reviewers:
+translations as the pilot does. Buddhism.net has confirmed these points for sharing it with its
+approved reviewers:
 
 - **Non-commercial use**: every licence here but CC0 allows only non-commercial use.
 - **Wisdom's "no derivatives"**: whether showing each text line by line beside the Pali, unchanged
@@ -259,7 +259,8 @@ sharing with its approved reviewers:
 - **Access to Insight's BPS licence**, on Thag 8.1 and the notes to DN 1: free of charge, marked
   as derived, and carrying the licence's full text, which the app does not show.
 
-A public release raises these again, with the publishers' own answers.
+The confirmation covers the private preview only. A public release raises these again, with the
+publishers' own answers.
 
 ## Where to look
 
