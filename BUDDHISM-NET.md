@@ -216,6 +216,7 @@ carries one brand asset.
 | `worker/src/stagingBrand.js` | The home-screen name a staging deploy rewrites |
 | `worker/vitest.config.ts` | The home-screen name in the placeholder app page the Worker's tests use without a web build |
 | `web/src/pages/__tests__/{addressArrival,mobileSearchReaderFlow,nativeLinks,searchScrollReturn}.test.tsx`, `worker/src/__tests__/stagingBrand.test.js` | Wait for the logo, or expect the new name, instead of the "sutamaya" wordmark |
+| `web/src/pages/__tests__/SettingsPage.test.tsx` | Places the danger zone against the footer's Help link, which every build has, rather than the feedback link |
 | `web/public/brand/` | The primary logo, from the brand kit's `01_Primary_Horizontal` |
 | `web/public/favicon-*-v3.png`, `web/public/icons/*.png` | The brand kit's small digital mark, in place of Sutamaya's icons |
 | `web/public/fonts/cormorant-infant-*` | Cormorant Infant SemiBold and its licence |
