@@ -15,7 +15,7 @@
 //   PREVIEW_ORIGIN         the preview's workers.dev origin, e.g. https://buddhism-net-preview.<subdomain>.workers.dev
 //   ACCESS_TEAM_DOMAIN     the Zero Trust team domain, e.g. <team>.cloudflareaccess.com
 //   ACCESS_AUD             the Access application's audience tag
-//   PREVIEW_TRANSLATORS    the other translations whose use is confirmed: "none" (default), or a list
+//   PREVIEW_TRANSLATORS    the other translations the preview carries: both (default, as the pilot), "none", or a list
 //   PREVIEW_CONTACT_EMAIL  the address Help and Settings offer for feedback, if any
 
 import { execFileSync } from 'node:child_process';
@@ -32,6 +32,17 @@ const LOCAL_ENV = path.join(ROOT, 'preview.env.local');
 // Sutamaya's own pages, which the preview leaves out of web/dist: its landing, privacy and terms
 // pages and the landing page's images, all naming Sutamaya and linking its live app.
 const SUTAMAYA_PAGES = ['landing.html', 'landing', 'privacy.html', 'terms.html'];
+
+// The translations besides Sujato's that a build can carry.
+const OTHER_TRANSLATORS = ['bodhi', 'thanissaro'];
+
+// Help's credit to the other translations: its licence links and the publishers it names.
+const HELP_TERMS = [
+  'https://creativecommons.org/licenses/by-nc-nd/3.0/',
+  'https://creativecommons.org/licenses/by-nc/4.0/',
+  'Buddhist Publication Society',
+  'Access to Insight',
+];
 
 // Text the preview must never carry, with the one place each is allowed.
 //   sutamaya.org        – Help's credit to Sutamaya links it, in the app's script
@@ -182,12 +193,19 @@ function translationSamples(translator, count, sujato) {
   return passages.filter((_, i) => i % step === 0).slice(0, count);
 }
 
-// verify fails unless web/dist carries only what the preview may: none of the excluded
-// translations' texts, none of Sutamaya's pages, no address of Sutamaya's beyond its credit.
+// previewTranslators returns the other translations the preview carries, from PREVIEW_TRANSLATORS.
+function previewTranslators(value = localEnv().PREVIEW_TRANSLATORS) {
+  if (!value) return [...OTHER_TRANSLATORS];
+  return value === 'none' ? [] : value.split(',').map((name) => name.trim());
+}
+
+// verify fails unless web/dist carries what the preview should: each carried translation with
+// its source credit and Help's terms, none of the left-out translations' texts, none of
+// Sutamaya's pages, and no address of Sutamaya's beyond its credit.
 function verify(translators) {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) fail('web/dist has no build; run "build" first');
   const files = walk(DIST);
-  const excluded = ['bodhi', 'thanissaro'].filter((name) => !translators.includes(name));
+  const excluded = OTHER_TRANSLATORS.filter((name) => !translators.includes(name));
 
   // The index and the offline bundles.
   const corpus = JSON.parse(fs.readFileSync(path.join(DIST, 'data', 'corpus.json'), 'utf8'));
@@ -203,6 +221,16 @@ function verify(translators) {
     if (leaked.length) fail(`${file} bundles ${leaked.length} excluded texts, e.g. ${leaked[0]}`);
   }
   ok(`index and offline bundles offer no ${excluded.join(' or ') || 'excluded'} text`);
+
+  // Each carried translation: its texts, and a source page credited for every one of them.
+  for (const by of translators) {
+    const offeredBy = Object.values(corpus.suttas).filter((sutta) => sutta.by && by in sutta.by);
+    const texts = files.filter((file) => file.startsWith(`data/text/${by}/`));
+    if (!offeredBy.length || !texts.length) fail(`web/dist carries no ${by} translation`);
+    const uncredited = offeredBy.filter((sutta) => !/^https:\/\//.test(sutta.by[by]));
+    if (uncredited.length) fail(`${uncredited.length} of ${by}'s texts name no source page`);
+    ok(`${by}: ${offeredBy.length} texts offered, ${texts.length} files, each crediting its source page`);
+  }
 
   // The texts themselves, wherever in the build they might have gone.
   const textFiles = files.filter((file) => /\.(json|txt|js|html|css|webmanifest|xml)$/.test(file));
@@ -225,19 +253,25 @@ function verify(translators) {
     if (hits.length) fail(`${text} appears in ${hits.map(([file]) => file).join(', ')}`);
   }
   ok(`no Sutamaya landing, privacy or terms page; no Sutamaya address outside the credit`);
+
+  // Help's section on the other translations and their licences, present exactly when one is carried.
+  const bundle = contents.filter(([file]) => file.startsWith('assets/') && file.endsWith('.js')).map(([, body]) => body).join('\n');
+  const terms = HELP_TERMS.filter((text) => bundle.includes(text));
+  if (translators.length && terms.length < HELP_TERMS.length) fail(`Help lacks ${HELP_TERMS.filter((t) => !terms.includes(t)).join(', ')}`);
+  ok(translators.length ? 'Help credits the other translations with their licences' : 'Help names no other translation');
 }
 
 // build builds web/dist for the preview: the confirmed translations only, no sign-in, the
 // edition's contact, and none of Sutamaya's own pages; then verifies it.
 function build() {
   const env = localEnv();
-  const translators = env.PREVIEW_TRANSLATORS || 'none';
+  const translators = previewTranslators(env.PREVIEW_TRANSLATORS);
   execFileSync('npm', ['run', 'build'], {
     cwd: ROOT,
     stdio: 'inherit',
     env: {
       ...process.env,
-      VITE_TRANSLATORS: translators,
+      VITE_TRANSLATORS: translators.join(',') || 'none',
       VITE_SIGN_IN: 'off',
       VITE_CONTACT_EMAIL: env.PREVIEW_CONTACT_EMAIL ?? '',
     },
@@ -245,7 +279,7 @@ function build() {
   for (const name of SUTAMAYA_PAGES) fs.rmSync(path.join(DIST, name), { recursive: true, force: true });
   // robots.txt names Sutamaya's sitemap; the preview is behind Access, so it asks for nothing.
   fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-  verify(translators === 'none' ? [] : translators.split(',').map((name) => name.trim()));
+  verify(translators);
 }
 
 // checkAccess fails unless every probe of every host is refused or sent to the Access login.
@@ -328,8 +362,7 @@ switch (command) {
     build();
     break;
   case 'verify': {
-    const translators = localEnv().PREVIEW_TRANSLATORS || 'none';
-    verify(translators === 'none' ? [] : translators.split(',').map((name) => name.trim()));
+    verify(previewTranslators());
     break;
   }
   case 'check-access':

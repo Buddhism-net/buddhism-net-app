@@ -144,9 +144,11 @@ database, storage, secrets, custom domain or version preview URLs.
   preview Worker ([worker/src/preview/](worker/src/preview/)) checks Access's signed token on every
   request, static files included, and refuses any request without a valid one for this application.
   A Worker with no Access audience configured refuses everything.
-- **What the build leaves out**: every translation whose use is not confirmed (see "The texts"),
-  and Sutamaya's landing, privacy and terms pages. Its `robots.txt` disallows everything.
-  `verify` checks the built files themselves, not the menus.
+- **What the build carries**: the pilot's content, the other translations included, each with
+  its source credit and Help's licence section (see "The texts"); not Sutamaya's landing, privacy
+  and terms pages. Its `robots.txt` disallows everything. `verify` checks the built files
+  themselves, not the menus: each carried translation is there and credited, each left-out one is
+  absent.
 - **Nothing reaches Sutamaya's services**: no analytics, no feedback address, no sign-in, and no
   request to Sutamaya's hostnames. Help's credit links Sutamaya's site and source, as the licence
   asks.
@@ -160,7 +162,7 @@ repository, in `preview.env.local`, which git ignores:
 | `PREVIEW_ORIGIN` | The preview's address, `https://buddhism-net-preview.<subdomain>.workers.dev` |
 | `ACCESS_TEAM_DOMAIN` | The Zero Trust team domain |
 | `ACCESS_AUD` | The Access application's audience tag |
-| `PREVIEW_TRANSLATORS` | The other translations whose use is confirmed: `none`, or `bodhi`, `thanissaro` or both |
+| `PREVIEW_TRANSLATORS` | The other translations the preview carries: empty for both, as the pilot; `none`, `bodhi` or `thanissaro` for fewer |
 | `PREVIEW_CONTACT_EMAIL` | Where Help and Settings send feedback; none is offered without it |
 
 The reviewers' addresses live only in the Access policy, never here.
@@ -237,13 +239,27 @@ The corpus is Sutamaya's, unchanged. What a build carries, and on what terms:
 | The Pali, Bhikkhu Sujato's English and notes, titles, descriptions and markup, from SuttaCentral | CC0 | Yes |
 | Sutamaya's editorial changes to Sujato's English, and its own dictionary entries | Sutamaya's licence, CC BY-NC-SA 4.0 | Yes |
 | The Digital Pali Dictionary | CC BY-NC-SA 4.0 | Yes |
-| Bhikkhu Bodhi: Wisdom Publications' texts, the Buddhist Publication Society's, and Access to Insight's notes to DN 1 | CC BY-NC-ND 3.0; free distribution | No, until confirmed |
-| Ṭhānissaro Bhikkhu: dhammatalks.org's texts and older copies | CC BY-NC 4.0 | No, until confirmed |
+| Bhikkhu Bodhi: Wisdom Publications' texts; the Buddhist Publication Society's DN 1, 2 and 15; Access to Insight's Thag 8.1 and notes to DN 1 | CC BY-NC-ND 3.0; free distribution; Access to Insight's BPS licence | Yes, once its terms are confirmed for the preview |
+| Ṭhānissaro Bhikkhu: dhammatalks.org's texts, and Access to Insight's older copies of AN 1.31–40, AN 11.16 and 11.17 | CC BY-NC 4.0 | Yes, once its terms are confirmed for the preview |
 | The app's fonts | SIL Open Font License; XCharter's own licence | Yes |
 
-[data/upstream/README.md](data/upstream/README.md)'s "Licences" gives the translations' terms in
-full. Each build that leaves this machine carries only the translations whose use Buddhism.net has
-confirmed, set by `PREVIEW_TRANSLATORS`; the source files stay in the repository as Sutamaya's do.
+[data/upstream/README.md](data/upstream/README.md)'s "Licences" gives the translations' terms, and
+each source page in `data/upstream/` keeps its own notice. The preview carries the other
+translations as the pilot does; it is deployed with them once Buddhism.net has confirmed, for
+sharing with its approved reviewers:
+
+- **Non-commercial use**: every licence here but CC0 allows only non-commercial use.
+- **Wisdom's "no derivatives"**: whether showing each text line by line beside the Pali, unchanged
+  in wording, keeps within CC BY-NC-ND 3.0.
+- **Credit**: Wisdom's notices, and Access to Insight's on Ṭhānissaro's older copies, name the
+  copyright holder and year, and Wisdom's the book; dhammatalks.org's pages carry none. The Reader
+  names the translator and links the source page, and Help names the licences.
+- **The Buddhist Publication Society's terms**: sharing "on a free and unrestricted basis", for a
+  preview open only to approved reviewers.
+- **Access to Insight's BPS licence**, on Thag 8.1 and the notes to DN 1: free of charge, marked
+  as derived, and carrying the licence's full text, which the app does not show.
+
+A public release raises these again, with the publishers' own answers.
 
 ## Where to look
 
