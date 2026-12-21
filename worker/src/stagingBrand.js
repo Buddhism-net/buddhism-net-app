@@ -15,7 +15,7 @@ const ICONS = new Map([
 ]);
 
 // The name iOS writes under a home-screen icon, which comes from this tag rather than the manifest.
-const IOS_TITLE = 'name="apple-mobile-web-app-title" content="sutamaya"';
+const IOS_TITLE = 'name="apple-mobile-web-app-title" content="Buddhism.net"';
 
 // The staging deployment's two hostnames, declared as `routes` in wrangler.jsonc's staging env.
 export const STAGING_APP_HOST = 'app.staging.sutamaya.org';
@@ -32,7 +32,7 @@ export function isStaging(hostname) {
 export function brandHtml(html) {
   let out = html;
   for (const [from, to] of ICONS) out = out.replaceAll(from, to);
-  return out.replaceAll(IOS_TITLE, IOS_TITLE.replace('sutamaya', 'sutamaya staging'));
+  return out.replaceAll(IOS_TITLE, IOS_TITLE.replace('Buddhism.net', 'Buddhism.net staging'));
 }
 
 // Returns the web manifest carrying the staging icons and name, so an install from staging sits
@@ -42,7 +42,7 @@ export async function brandManifest(res) {
   return new Response(
     JSON.stringify({
       ...manifest,
-      name: 'sutamaya staging',
+      name: 'Buddhism.net staging',
       short_name: 'staging',
       icons: manifest.icons.map((icon) => ({ ...icon, src: ICONS.get(icon.src) ?? icon.src })),
     }),

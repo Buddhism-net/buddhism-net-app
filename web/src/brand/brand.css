@@ -1,0 +1,56 @@
+/* Buddhism.net's palette and heading face, laid over index.css's theme tokens. Loaded after it
+   (main.tsx), so every value here wins. Colours come from the Buddhism.net brand kit; the shades
+   marked "for text" are darkened from a brand colour to keep 4.5:1 on the surfaces they sit on. */
+
+/* Cormorant Infant, the brand's heading face (SIL Open Font License, cormorant-infant-OFL.txt). */
+@font-face {
+  font-family: 'Cormorant Infant';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/cormorant-infant-semibold.ttf') format('truetype');
+}
+
+/* The light shell, as "R G B" triples like index.css's. */
+:root {
+  /* Deep Brown */
+  --ink: 53 38 29;
+  /* Earth Brown, 8.7:1 on cream */
+  --ink-2: 90 64 50;
+  /* Deep Brown over cream at 78%, 72% and 66%: 6.8, 5.6 and 4.7:1 */
+  --ink-3: 97 83 73;
+  --ink-4: 110 96 86;
+  --ink-5: 122 108 98;
+  /* Warm Cream */
+  --paper: 255 244 231;
+  /* Sand over cream at 50% and 25% */
+  --treepane: 243 231 218;
+  --listpane: 249 237 224;
+  /* Sage Green, under a near-white label at 4.7:1 */
+  --accent: 102 118 80;
+  /* Sage Green darkened, as a fill and for text: 6.0:1 on cream */
+  --accent2: 85 99 63;
+  --accent-text: 85 99 63;
+  /* Terracotta darkened for text, 6.0:1 on cream */
+  --accent-hover: 156 67 28;
+  /* Sage tint over cream */
+  --selection: 220 216 197;
+}
+
+/* The dark shell keeps index.css's surfaces and takes the brand's accents. */
+:root.dark {
+  --accent: 102 118 80;
+  --accent2: 85 99 63;
+  /* Sage tint, 8.7:1 on the dark page */
+  --accent-text: 178 181 155;
+  /* Terracotta tint */
+  --accent-hover: 218 159 129;
+}
+
+/* Headings in Cormorant Infant: page titles, list and collection titles, and the sutta title. */
+.text-ui-3xl.font-semibold,
+.text-ui-2xl.font-semibold,
+[data-component='ReaderPage'] h1 {
+  font-family: 'Cormorant Infant', Georgia, serif;
+  letter-spacing: 0;
+}

@@ -134,7 +134,7 @@ describe('an address naming the collection last browsed', () => {
     // DN, left closed on the tree, with nothing else browsed since.
     localStorage.setItem(TREE_EXPANDED_KEY, JSON.stringify({ corpus: [], lists: [], node: 'dn' }));
     const { container } = renderRoutes(routes, '/browse/dn');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     const tree = within(container.querySelector<HTMLElement>('[data-component="TreePane"]')!);
     expect(tree.getByText('The Chapter on Ethics')).toBeTruthy();
@@ -153,7 +153,7 @@ describe('an address naming the collection last browsed', () => {
     });
     localStorage.setItem(TREE_EXPANDED_KEY, JSON.stringify({ corpus: [], lists: [], node: 'dn' }));
     const { container } = renderRoutes(routes, '/browse/dn');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     expect(scrolls.at(-1)).toBe('dn center');
     const row = container.querySelector('[data-component="TreePane"] [data-node-id="dn"]')!;
@@ -189,7 +189,7 @@ describe('an address naming the collection last browsed', () => {
     localStorage.setItem(TREE_EXPANDED_KEY, JSON.stringify({ corpus: [], lists: [], node: 'dn' }));
     mockUserData(false);
     const { container, router, rerender } = renderRoutes(routes, '/browse/dn');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     mockUserData(true);
     rerender(<RouterView router={router} />);

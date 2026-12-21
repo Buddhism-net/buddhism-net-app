@@ -15,11 +15,12 @@ import { LibraryPage } from './pages/LibraryPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ReaderPage } from './pages/ReaderPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { BrandMark } from './brand/BrandMark';
 
 function Splash() {
   return (
     <div data-component="Splash" className="flex items-center justify-center h-full bg-paper">
-      <div className="text-ui-2xl text-ink-2" style={{ fontFamily: 'Newsreader, Georgia, serif' }}>sutamaya</div>
+      <BrandMark className="h-14" />
     </div>
   );
 }

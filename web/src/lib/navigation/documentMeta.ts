@@ -1,7 +1,9 @@
+import { APP_NAME } from '../../brand/brand';
+
 // The title and description a search result shows. Google renders the app before indexing it, so
 // the tags rewritten here are what reaches the result page. index.html carries the same pair as
 // its static default, for the moment before React mounts — keep the two in step.
-export const DEFAULT_TITLE = 'sutamaya';
+export const DEFAULT_TITLE = APP_NAME;
 
 export const DEFAULT_DESCRIPTION =
   'An offline reader for the Pali suttas: browse the whole canon, keep lists, highlight passages, take notes, and tap any word for a dictionary.';

@@ -189,7 +189,7 @@ afterEach(() => {
 describe('a link opened in the phone app', () => {
   it("opens a collection's contents while the Library shows the tree", async () => {
     const { container, router } = openApp('/browse/dn');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     expect(paneShown(container, 'TreePane')).toBe(true);
 
     await tapLink('/browse/mn');
@@ -200,7 +200,7 @@ describe('a link opened in the phone app', () => {
 
   it('opens the contents of the collection the reader backed out to the tree from', async () => {
     const { container } = openApp('/browse/mn');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     await tapLink('/browse/mn');
     expect(paneShown(container, 'ListPane')).toBe(true);
@@ -208,7 +208,7 @@ describe('a link opened in the phone app', () => {
 
   it("closes a search to show the collection's contents", async () => {
     const { container, router } = openApp('/browse/dn?q=Brahmajala');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     await tapLink('/browse/mn');
     const list = within(container.querySelector<HTMLElement>('[data-component="ListPane"]')!);
@@ -230,7 +230,7 @@ describe('a link opened in the phone app', () => {
 
   it('opens a collection of chapters on the tree', async () => {
     const { container } = openApp('/browse/mn', 'list');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     expect(paneShown(container, 'ListPane')).toBe(true);
 
     await tapLink('/browse/dn');
@@ -239,7 +239,7 @@ describe('a link opened in the phone app', () => {
 
   it('opens the Library itself on the tree', async () => {
     const { container } = openApp('/browse/mn', 'list');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
 
     await tapLink('/browse');
     await waitFor(() => expect(paneShown(container, 'TreePane')).toBe(true));
@@ -249,7 +249,7 @@ describe('a link opened in the phone app', () => {
     // DN, left closed on the tree, with nothing else browsed since.
     localStorage.setItem(TREE_EXPANDED_KEY, JSON.stringify({ corpus: [], lists: [], node: 'dn' }));
     const { container } = openApp('/browse/dn');
-    await screen.findByText('sutamaya');
+    await screen.findAllByAltText('Buddhism.net');
     const tree = within(container.querySelector<HTMLElement>('[data-component="TreePane"]')!);
     expect(tree.queryByText('The Chapter on Ethics')).toBeNull();
 

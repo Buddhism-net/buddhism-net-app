@@ -24,14 +24,14 @@ describe('staging branding', () => {
     const html = await (await SELF.fetch('https://app.staging.sutamaya.org/settings')).text();
     expect(html).toContain('/icons/staging/favicon-32.png');
     expect(html).toContain('/icons/staging/apple-touch-icon.png');
-    expect(html).toContain('content="sutamaya staging"');
+    expect(html).toContain('content="Buddhism.net staging"');
     expect(html).not.toContain('/favicon-32-v3.png');
   });
 
   // A staging install has to land beside the production one on a home screen, not look like it.
   it('installs under its own name and icons', async () => {
     const manifest = await (await SELF.fetch('https://app.staging.sutamaya.org/manifest.webmanifest')).json();
-    expect(manifest.name).toBe('sutamaya staging');
+    expect(manifest.name).toBe('Buddhism.net staging');
     expect(manifest.short_name).toBe('staging');
     expect(manifest.icons.map((icon) => icon.src)).toEqual(
       expect.arrayContaining([expect.stringContaining('icons/staging/')])
