@@ -24,6 +24,29 @@ Keeping `main` identical to Sutamaya's means `git diff main edition` always show
 Buddhism.net has changed, and a fix meant for Sutamaya can start from `main` with nothing of the
 edition in it. Every pull request on this fork targets `edition`.
 
+### Branch rules
+
+GitHub enforces the model through three rulesets on this fork (Settings → Rules → Rulesets).
+`edition` is the fork's default branch, so a clone checks it out and a new pull request proposes it.
+
+| Ruleset | Branches | Enforces |
+|---|---|---|
+| main and edition are never rewritten | `main`, `edition` | No deletion and no force-push, for anyone |
+| main mirrors Sutamaya | `main` | Only repository admins can update it |
+| edition takes pull requests | `edition` | Changes only by pull request, merged with a merge commit; review threads resolved; the `test` and `e2e` checks passing on a branch up to date with `edition` |
+
+- **Merge commits only**, because a squashed or rebased sync loses its link to Sutamaya's commits,
+  and the next sync then conflicts over the same lines again.
+- **`test` and `e2e`** are the two jobs of Sutamaya's own workflow, `.github/workflows/ci.yml`,
+  required from GitHub Actions. It also runs on every push to `main`, which gives each sync the
+  result for Sutamaya's unchanged code to compare against.
+- **No approving review is required** while one person maintains the fork; raising
+  `required_approving_review_count` to 1 waits for a second maintainer with write access.
+- **Point `gh` at the fork in every clone**: `gh repo set-default Buddhism-net/buddhism-net-app`.
+  Without it, `gh` can resolve a pull request number against Sutamaya's repository. GitHub's own
+  "New pull request" page on a fork proposes Sutamaya's repository as the base too; switch it to
+  this one.
+
 ## Bringing in Sutamaya's changes
 
 Sutamaya's changes come in by merge, never rebase, so the edition's history is never rewritten and
