@@ -35,7 +35,7 @@ export default defineWorkersProject(async () => {
     'index.html',
     '<!doctype html><head><title>app shell placeholder</title><meta name="description" content="placeholder" />' +
       '<link rel="icon" href="/favicon-32-v3.png" /><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />' +
-      '<meta name="apple-mobile-web-app-title" content="sutamaya" /></head>\n'
+      '<meta name="apple-mobile-web-app-title" content="Buddhism.net" /></head>\n'
   );
   seed(
     'landing.html',
