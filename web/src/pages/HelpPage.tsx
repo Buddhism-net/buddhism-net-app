@@ -309,8 +309,6 @@ const SECTIONS: HelpSection[] = [
   },
 ];
 
-// The translation credit and the disclosure that the text is modified; docs/translation-changes.md
-// holds the list itself.
 // The credit to Sutamaya, which this edition is built on.
 const EDITION_TITLE = 'This edition';
 
@@ -319,13 +317,15 @@ const EDITION_LEAD =
   `${UPSTREAM.author}. Its design, its features and the care that went into its texts are ${UPSTREAM.name}'s; ` +
   `this edition adds ${APP_NAME}'s name, logo and colours. The app's code is shared under CC BY-NC-SA 4.0.`;
 
-// The two projects' pages, each with its link text.
+// The links under the credit: Sutamaya, its source and this edition's source.
 const EDITION_LINKS = [
   { label: UPSTREAM.name, url: UPSTREAM.url },
   { label: `${UPSTREAM.name}'s source`, url: UPSTREAM.source },
   { label: `This edition's source`, url: SOURCE_URL },
 ];
 
+// The translation credit and the disclosure that the text is modified; docs/translation-changes.md
+// holds the list itself.
 const TRANSLATION_TITLE = 'The translation';
 
 const TRANSLATION_LEAD =
