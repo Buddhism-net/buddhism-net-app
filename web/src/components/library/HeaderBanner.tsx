@@ -10,6 +10,7 @@ import { dismissKeepSafe, isIosBrowserTab, isKeepSafeDismissed } from '../../lib
 import { hasLocalWorkWorthKeeping } from '../../lib/keepSafe';
 import { isNativeApp, isStandaloneDisplay } from '../../lib/platform';
 import { transitionPage } from '../../lib/ui/motion';
+import { SIGN_IN } from '../../brand/brand';
 import {
   hasOpenedSutta,
   isOfflineNudgeDismissed,
@@ -139,7 +140,7 @@ export function HeaderBanner() {
   // Counted off the derived view rather than the mirror, so it means what the reader sees. Never in
   // the native app, which leaves sign-in to Settings.
   const showKeepSafe =
-    !isNativeApp() && !isSignedIn && hasLocalWorkWorthKeeping(lists, notes, highlights) && !keepSafeDismissed;
+    SIGN_IN && !isNativeApp() && !isSignedIn && hasLocalWorkWorthKeeping(lists, notes, highlights) && !keepSafeDismissed;
 
   if (needsReauth) {
     // The one sync state worth interrupting for: the account badge still shows a signed-in user

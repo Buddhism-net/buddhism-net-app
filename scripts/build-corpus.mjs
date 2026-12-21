@@ -16,7 +16,8 @@ import {
 import { splitPaliWords, stripPunct, lookupWord, shardFor } from './lib/paliWords.js';
 import { compareSegmentKeys } from './lib/segmentKeys.js';
 import { addDefinitions, expandAbbreviations } from './lib/dictionaryAdditions.js';
-import { TRANSLATORS, loadTranslation } from './lib/translations.js';
+import { loadTranslation } from './lib/translations.js';
+import { editionTranslators } from './lib/editionTranslators.js';
 import { red, green, bold, dim } from './lib/dataSync.js';
 
 // The build's output vocabulary: `step` heads a phase, `detail` reports its counts, `ok` marks a
@@ -124,8 +125,9 @@ detail(
 // Every uid the reader opens, with the document holding it.
 const readable = uidDocuments(sujatoFiles.keys());
 
-// Bodhi's and Ṭhānissaro's texts, each translator's by his id (lib/translations.js).
-const translations = Object.fromEntries(TRANSLATORS.map((by) => [by, loadTranslation(DATA, by)]));
+// Bodhi's and Ṭhānissaro's texts, each translator's by his id (lib/translations.js), for those this
+// build carries (lib/editionTranslators.js).
+const translations = Object.fromEntries(editionTranslators().map((by) => [by, loadTranslation(DATA, by)]));
 for (const [by, { english, offered }] of Object.entries(translations)) {
   const strays = [...english.keys()].filter((doc) => !sujatoFiles.has(doc));
   if (strays.length) throw new Error(`data/${by} has texts the app doesn't: ${strays.join(', ')}`);
@@ -190,7 +192,7 @@ function blurbIndexFor(collection) {
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT_TEXT, { recursive: true });
-for (const by of TRANSLATORS) fs.mkdirSync(path.join(OUT_TEXT, by), { recursive: true });
+for (const by of Object.keys(translations)) fs.mkdirSync(path.join(OUT_TEXT, by), { recursive: true });
 fs.mkdirSync(OUT_SHARDS, { recursive: true });
 fs.mkdirSync(OUT_SEARCH, { recursive: true });
 

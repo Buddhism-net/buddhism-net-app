@@ -21,7 +21,7 @@ import highlightsTabShot from '../assets/help/highlights-tab-mobile.webp';
 import offlineShot from '../assets/help/offline-mobile.webp';
 import offlineSignedInShot from '../assets/help/offline-signed-in-mobile.webp';
 import readerShot from '../assets/help/reader-mobile.webp';
-import { APP_NAME, SOURCE_URL, STORE_LINKS, UPSTREAM } from '../brand/brand';
+import { APP_NAME, OTHER_TRANSLATIONS, SIGN_IN, SOURCE_URL, STORE_LINKS, UPSTREAM } from '../brand/brand';
 
 // A single scrolling page of annotated screenshots: one section per thing the app does, each a
 // column of picture plus the numbered legend for its own markers. Captures are phone-width at
@@ -281,11 +281,13 @@ const SECTIONS: HelpSection[] = [
           [79.3, 82.3],
         ],
         steps: [
-          'Sign in with Apple, Google or an email verification code to save your data and sync across devices.',
+          SIGN_IN
+            ? 'Sign in with Apple, Google or an email verification code to save your data and sync across devices.'
+            : 'Where signing in will go. This edition keeps your data in this browser only.',
           'Download all content to enable full offline reading.',
         ],
       },
-      {
+      ...(SIGN_IN ? [{
         src: offlineSignedInShot,
         name: 'offline-signed-in-mobile.webp',
         title: 'Signed in',
@@ -297,10 +299,12 @@ const SECTIONS: HelpSection[] = [
           'What has synced, and when, along with authentication details.',
           'UI Theme settings, separate from Reader.',
         ],
-      },
+      } satisfies HelpShot] : []),
     ],
     tips: [
-      'Signing in is never required — everything works signed out.',
+      SIGN_IN
+        ? 'Signing in is never required — everything works signed out.'
+        : 'Your lists, notes and highlights stay in this browser: clearing its data for this site clears them too.',
       ...(isNativeApp() ? [] : [
         '"Download all content" fetches the whole canon, so even a sutta you have never opened is ' +
           'there with no connection.',
@@ -360,7 +364,7 @@ const DICTIONARY_TITLE = 'The dictionary';
 
 const DICTIONARY_LEAD =
   'Tapping a Pali word looks it up in the Digital Pali Dictionary, Bodhirasa’s work, used here ' +
-  'under CC BY-NC-SA 4.0. What ships with sutamaya is a small part of it: the words that appear ' +
+  `under CC BY-NC-SA 4.0. What ships with ${APP_NAME} is a small part of it: the words that appear ` +
   'in these suttas, with their meanings and little else. The full dictionary is far larger, and ' +
   'is worth visiting on its own.';
 
@@ -396,12 +400,7 @@ const INSTALL_TIPS = [
 
 const CONTACT_TITLE = 'Get in touch';
 
-const CONTACT_LEAD =
-  'Bugs, questions and suggestions are welcome at metta@sutamaya.org. They can also go to the ' +
-  'project’s issue tracker, where anything filed is public and posting needs a free GitHub ' +
-  'account.';
-
-const CONTACT_URL = 'https://github.com/gbbr/sutamaya.org/issues/new';
+const CONTACT_LEAD = `Bugs, questions and suggestions about ${APP_NAME} are welcome at ${CONTACT_EMAIL}.`;
 
 // The contents list, in page order: each group's label over the titles it links to.
 const CONTENTS: Array<{ label: string; titles: string[] }> = [
@@ -409,7 +408,16 @@ const CONTENTS: Array<{ label: string; titles: string[] }> = [
     label: 'Using the app',
     titles: [...SECTIONS.map((section) => section.title), ...(isNativeApp() || !STORE_LINKS ? [] : [INSTALL_TITLE])],
   },
-  { label: 'About', titles: [EDITION_TITLE, TRANSLATION_TITLE, OTHER_TRANSLATIONS_TITLE, DICTIONARY_TITLE, CONTACT_TITLE] },
+  {
+    label: 'About',
+    titles: [
+      EDITION_TITLE,
+      TRANSLATION_TITLE,
+      ...(OTHER_TRANSLATIONS ? [OTHER_TRANSLATIONS_TITLE] : []),
+      DICTIONARY_TITLE,
+      ...(CONTACT_EMAIL ? [CONTACT_TITLE] : []),
+    ],
+  },
 ];
 
 // A numbered marker, on the picture and in the legend alike. A fixed cool blue outside the app's
@@ -685,27 +693,29 @@ export function HelpPage() {
         </section>
 
         {/* The other translations' credit, in the same shape, with a link for each licence. */}
-        <section id={anchorId(OTHER_TRANSLATIONS_TITLE)} className="mb-10 scroll-mt-6">
-          <div className="font-sans text-ui-2xs font-bold tracking-[.12em] uppercase text-ink-3 mb-2">
-            {OTHER_TRANSLATIONS_TITLE}
-          </div>
-          <p className="font-serif text-ui-lg leading-[1.55] text-ink-2 mb-4">{OTHER_TRANSLATIONS_LEAD}</p>
-          <div className="flex flex-col items-start gap-2">
-            {OTHER_TRANSLATIONS_LICENCES.map(({ label, url }) => (
-              <a
-                key={url}
-                href={url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-sans text-ui-base text-ink-2 hover:text-ink underline decoration-ink/25 underline-offset-2"
-              >
-                {label}
-                <ExternalLink size={16} strokeWidth={1.75} className="flex-none text-ink-4" />
-              </a>
-            ))}
-          </div>
-          <BackToTop onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} />
-        </section>
+        {OTHER_TRANSLATIONS && (
+          <section id={anchorId(OTHER_TRANSLATIONS_TITLE)} className="mb-10 scroll-mt-6">
+            <div className="font-sans text-ui-2xs font-bold tracking-[.12em] uppercase text-ink-3 mb-2">
+              {OTHER_TRANSLATIONS_TITLE}
+            </div>
+            <p className="font-serif text-ui-lg leading-[1.55] text-ink-2 mb-4">{OTHER_TRANSLATIONS_LEAD}</p>
+            <div className="flex flex-col items-start gap-2">
+              {OTHER_TRANSLATIONS_LICENCES.map(({ label, url }) => (
+                <a
+                  key={url}
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 font-sans text-ui-base text-ink-2 hover:text-ink underline decoration-ink/25 underline-offset-2"
+                >
+                  {label}
+                  <ExternalLink size={16} strokeWidth={1.75} className="flex-none text-ink-4" />
+                </a>
+              ))}
+            </div>
+            <BackToTop onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} />
+          </section>
+        )}
 
         {/* The dictionary credit, in the same shape as the translation credit above it. */}
         <section id={anchorId(DICTIONARY_TITLE)} className="mb-10 scroll-mt-6">
@@ -726,30 +736,23 @@ export function HelpPage() {
         </section>
 
         {/* The contact section, last on the page and so without a back-to-top of its own. */}
-        <section id={anchorId(CONTACT_TITLE)} className="mb-10 scroll-mt-6">
-          <div className="font-sans text-ui-2xs font-bold tracking-[.12em] uppercase text-ink-3 mb-2">
-            {CONTACT_TITLE}
-          </div>
-          <p className="font-serif text-ui-lg leading-[1.55] text-ink-2 mb-4">{CONTACT_LEAD}</p>
-          <div className="flex flex-col items-start gap-2">
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-flex items-center gap-1.5 font-sans text-ui-base text-ink-2 hover:text-ink underline decoration-ink/25 underline-offset-2"
-            >
-              {CONTACT_EMAIL}
-              <Mail size={16} strokeWidth={1.75} className="flex-none text-ink-4" />
-            </a>
-            <a
-              href={CONTACT_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 font-sans text-ui-base text-ink-2 hover:text-ink underline decoration-ink/25 underline-offset-2"
-            >
-              Open an issue on GitHub
-              <ExternalLink size={16} strokeWidth={1.75} className="flex-none text-ink-4" />
-            </a>
-          </div>
-        </section>
+        {CONTACT_EMAIL && (
+          <section id={anchorId(CONTACT_TITLE)} className="mb-10 scroll-mt-6">
+            <div className="font-sans text-ui-2xs font-bold tracking-[.12em] uppercase text-ink-3 mb-2">
+              {CONTACT_TITLE}
+            </div>
+            <p className="font-serif text-ui-lg leading-[1.55] text-ink-2 mb-4">{CONTACT_LEAD}</p>
+            <div className="flex flex-col items-start gap-2">
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="inline-flex items-center gap-1.5 font-sans text-ui-base text-ink-2 hover:text-ink underline decoration-ink/25 underline-offset-2"
+              >
+                {CONTACT_EMAIL}
+                <Mail size={16} strokeWidth={1.75} className="flex-none text-ink-4" />
+              </a>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
